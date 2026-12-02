@@ -1,7 +1,7 @@
 import datetime as dt, os, json, urllib.request, html, math
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]/'assets'
-RED='#f85149'; BG='#0d1117'; GRAY='#8b949e'
+GREEN='#39d353'; BG='#0d1117'; GRAY='#8b949e'
 def text(x,y,v,size=16,color='#e6edf3',anchor='start',weight='normal'):
     return f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" text-anchor="{anchor}" font-weight="{weight}">{html.escape(str(v))}</text>'
 def panel(w,h,title):
@@ -11,12 +11,12 @@ def render(days=None,repos=None,stars=None,followers=None):
     known=days is not None; days=days or []; total=sum(n for _,n in days); run=longest=0
     for _,n in days: run=run+1 if n else 0; longest=max(run,longest)
     fmt=lambda n: f'{n:,}' if n is not None else '--'
-    s=panel(900,405,'abderrahman@github: ~/performance'); s += [text(24,75,'$ git activity --last-12-months',17,RED),text(24,128,fmt(total if known else None),43,RED,weight='bold'),text(24,151,'TOTAL CONTRIBUTIONS',13,GRAY),text(876,128,str(longest)+'d' if known else '--',43,weight='bold',anchor='end'),text(876,151,'LONGEST STREAK',13,GRAY,'end')]
+    s=panel(900,405,'abderrahman@github: ~/performance'); s += [text(24,75,'$ git activity --last-12-months',17,GREEN),text(24,128,fmt(total if known else None),43,GREEN,weight='bold'),text(24,151,'TOTAL CONTRIBUTIONS',13,GRAY),text(876,128,str(longest)+'d' if known else '--',43,'#58a6ff',weight='bold',anchor='end'),text(876,151,'LONGEST STREAK',13,GRAY,'end')]
     # 52 consecutive buckets, including every day in the rolling window.
     vals=[0]*52
     for i,(_,n) in enumerate(days): vals[min(51,i*52//max(1,len(days)))]+=n
     top=max(4,math.ceil(max(vals)/4)*4); step=top/4
-    s.append('<defs><linearGradient id="bar" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#481c20"/><stop offset="100%" stop-color="#f85149"/></linearGradient></defs>')
+    s.append('<defs><linearGradient id="bar" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#0e4429"/><stop offset="100%" stop-color="#39d353"/></linearGradient></defs>')
     for j in range(5):
         y=310-j*32; s.extend([f'<path d="M49 {y}H875" stroke="#21262d" stroke-dasharray="4 5"/>',text(40,y+4,int(step*j),11,GRAY,'end')])
     if known:
@@ -28,19 +28,8 @@ def render(days=None,repos=None,stars=None,followers=None):
     else: s.append(text(450,245,'Awaiting first GitHub sync',16,GRAY,'middle'))
     s.append('<path d="M24 344H876" stroke="#30363d"/>')
     for i,(label,n) in enumerate(zip(['REPOSITORIES','STARS EARNED','FOLLOWERS'],[repos,stars,followers])):
-        x=150+i*300;s += [text(x,373,fmt(n),23,RED,'middle','bold'),text(x,392,label,12,GRAY,'middle')]
+        x=150+i*300;s += [text(x,373,fmt(n),23,GREEN,'middle','bold'),text(x,392,label,12,GRAY,'middle')]
     save('performance.svg',s)
-    s=panel(900,235,'~/contributions');s.append(text(24,75,'$ git log --calendar',17,RED))
-    if known:
-        offset=(days[0][0].weekday()+1)%7; last=None
-        for i,(d,n) in enumerate(days):
-            k=i+offset; x=48+(k//7)*15.5;y=109+(k%7)*15
-            if d.month!=last:
-                s.append(text(x,101,d.strftime('%b'),10,GRAY));last=d.month
-            color=['#161b22','#481c20','#8e2529','#da3633',RED][0 if not n else min(4,1+(n-1)//3)]
-            s.append(f'<rect x="{x}" y="{y}" width="12" height="12" rx="2" fill="{color}"><title>{d}: {n} contributions</title></rect>')
-    else:s.append(text(450,150,'Awaiting first GitHub sync',16,GRAY,'middle'))
-    save('contributions.svg',s)
 def api(query,variables):
     req=urllib.request.Request('https://api.github.com/graphql',data=json.dumps({'query':query,'variables':variables}).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json','User-Agent':'ak-profile'})
     with urllib.request.urlopen(req,timeout=60) as r: data=json.load(r)

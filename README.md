@@ -6,8 +6,6 @@
 
 <img src="assets/performance.svg" width="100%" alt="GitHub performance: weekly contributions, streak, repositories, stars and followers" />
 
-<img src="assets/contributions.svg" width="100%" alt="Contribution calendar" />
-
 <img src="assets/tech-stack.svg" width="100%" alt="Technology stack" />
 
 [Contact me](mailto:abdrahmankhalij@gmail.com)
